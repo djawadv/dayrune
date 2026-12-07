@@ -48,6 +48,19 @@ cd packaging/arch && makepkg -si
   ```
 - **Tarball:** Download `dayrune-linux-amd64.tar.gz`, extract, and run `./dayrune` (requires `gtk3` and `webkit2gtk-4.1`).
 
+### NixOS / Nix (Flakes)
+Run directly or install to your profile:
+```bash
+nix run github:djawadv/dayrune
+nix profile install github:djawadv/dayrune
+```
+Or add it as a flake input in `/etc/nixos/flake.nix`:
+```nix
+inputs.dayrune.url = "github:djawadv/dayrune";
+# Then in environment.systemPackages:
+# inputs.dayrune.packages.${pkgs.system}.default
+```
+
 ---
 
 ## Project Structure
