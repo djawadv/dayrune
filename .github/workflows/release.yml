@@ -81,7 +81,7 @@ jobs:
         run: |
           useradd -m builder
           chown -R builder:builder .
-          su builder -c "cd packaging/arch && makepkg --noconfirm"
+          su builder -c "cd packaging/arch && BUILDDIR=/tmp/dayrune-makepkg makepkg --noconfirm"
 
       - name: Upload Arch package
         uses: softprops/action-gh-release@v2
