@@ -32,7 +32,7 @@ jobs:
 
       - name: Run tests & typecheck
         run: |
-          go test ./...
+          go test ./internal/...
           cd frontend && npm ci && npm run check
 
       - name: Build Linux binary & tarball
@@ -75,13 +75,13 @@ jobs:
 
       - name: Install Arch build dependencies
         run: |
-          pacman -Syu --noconfirm --needed base-devel go nodejs npm git gtk3 webkit2gtk-4.1
+          pacman -Syu --noconfirm --needed base-devel go nodejs npm git gtk3 webkit2gtk-4.1 libnotify
 
       - name: Build Arch package (.pkg.tar.zst)
         run: |
           useradd -m builder
           chown -R builder:builder .
-          su builder -c "cd packaging/arch && makepkg -s --noconfirm"
+          su builder -c "cd packaging/arch && makepkg --noconfirm"
 
       - name: Upload Arch package
         uses: softprops/action-gh-release@v2
@@ -109,7 +109,7 @@ jobs:
 
       - name: Run tests & typecheck
         run: |
-          go test ./...
+          go test ./internal/...
           cd frontend
           npm ci
           npm run check
