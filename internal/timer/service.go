@@ -333,6 +333,9 @@ func (s *Service) checkCompletion() {
 	ctx := s.ctx
 	s.mu.Unlock()
 
+	if playSound {
+		notify.PlayChime()
+	}
 	if sendNotif {
 		title := "Focus session complete"
 		body := "Time for a short break."

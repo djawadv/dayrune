@@ -13,7 +13,14 @@
         ? "Focus time (last 6 months)"
         : "Focus time this week";
 
-  $: maxSec = Math.max(1, ...bars.map((b) => b.seconds));
+  $: baselineSec =
+    range === "month"
+      ? 20 * 3600
+      : range === "all"
+        ? 60 * 3600
+        : 4 * 3600;
+
+  $: maxSec = Math.max(baselineSec, ...bars.map((b) => b.seconds));
 </script>
 
 <div class="chart-card">
@@ -21,7 +28,7 @@
   {#key range}
     <div class="bars" in:fade={{ duration: 220 }}>
       {#each bars as bar, i (bar.label)}
-        {@const h = bar.seconds > 0 ? Math.max(6, Math.round((bar.seconds / maxSec) * 125)) : 0}
+        {@const h = bar.seconds > 0 ? Math.max(4, Math.round((bar.seconds / maxSec) * 125)) : 0}
         <div class="bar-col">
           <span class="bar-val">{bar.seconds > 0 ? formatDurationCompact(bar.seconds) : ""}</span>
           <div

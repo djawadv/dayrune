@@ -52,6 +52,8 @@ export const stats = writable<StatsResponse>({
 
 export const completionPulseToken = writable<number>(0);
 export const timerAnnouncement = writable<string>("");
+export const toastMessage = writable<{ title: string; body: string } | null>(null);
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
 // Derived live remaining time in ms, updated per animation frame when running
 export const remainingMs = writable<number>(25 * 60 * 1000);
@@ -168,8 +170,17 @@ export async function initApp(): Promise<() => void> {
         if (ev.playSound) {
           playCompletionChime();
         }
-        const label = ev.completedMode === "focus" ? "Focus session" : "Break";
-        timerAnnouncement.set(`${label} complete.`);
+        const isFocus = ev.completedMode === "focus";
+        const title = isFocus ? "Focus session complete" : "Break complete";
+        const body = isFocus
+          ? ev.nextMode === "long_break"
+            ? "Time for a long break."
+            : "Time for a short break."
+          : "Ready to focus?";
+        timerAnnouncement.set(`${title}. ${body}`);
+        toastMessage.set({ title, body });
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastMessage.set(null), 4500);
       }
     ),
     onWailsEvent("tasks:updated", async () => {

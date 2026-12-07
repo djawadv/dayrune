@@ -12,6 +12,15 @@
   let menuEl: HTMLDivElement;
   let menuStyle = "";
 
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
+
   async function toggle() {
     open = !open;
     if (open) {
@@ -98,6 +107,7 @@
 
 {#if open}
   <div
+    use:portal
     bind:this={menuEl}
     class="select-menu"
     role="listbox"

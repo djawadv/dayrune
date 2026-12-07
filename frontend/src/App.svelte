@@ -9,6 +9,7 @@
     refreshStats,
     timerAnnouncement,
     timerState,
+    toastMessage,
     toggleStartPause,
   } from "./lib/stores";
   import type { ScreenId } from "./lib/types";
@@ -112,6 +113,13 @@
   <div class="sr-only" aria-live="polite" aria-atomic="true">
     {$timerAnnouncement}
   </div>
+
+  {#if $toastMessage}
+    <div class="toast" role="status">
+      <div class="toast-title">{$toastMessage.title}</div>
+      <div class="toast-body">{$toastMessage.body}</div>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -206,5 +214,29 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
+  }
+
+  .toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 200;
+    background: var(--mantle);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    animation: child-stagger var(--dur-fast) var(--ease-out) both;
+  }
+
+  .toast-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .toast-body {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-top: 2px;
   }
 </style>
