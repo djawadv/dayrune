@@ -2,16 +2,6 @@
 
 A calm, responsive desktop Pomodoro timer with a task list, focus statistics, and curated themes — built with **Wails v2** (Go + Svelte/TypeScript) and local SQLite persistence.
 
-## Screenshots
-
-| Focus | Stats |
-|---|---|
-| ![Focus](docs/screenshots/focus.png) | ![Stats](docs/screenshots/stats.png) |
-
-| Themes | Settings |
-|---|---|
-| ![Themes](docs/screenshots/themes.png) | ![Settings](docs/screenshots/settings.png) |
-
 ## Features
 
 - **Authoritative Go Timer:** Derives remaining time and ring progress from an absolute end timestamp (`endsAt`), staying accurate across window reloads and system sleep.
