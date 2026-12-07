@@ -1,0 +1,175 @@
+/* Day Rune — Design System Colour & Theme Tokens */
+/* Default: Catppuccin Mocha with Mauve accent */
+
+:root,
+[data-theme="catppuccin-mocha"] {
+  --crust: #11111b;
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --surface-0: #313244;
+  --surface-1: #45475a;
+  --surface-2: #585b70;
+  --text: #cdd6f4;
+  --text-2: #a6adc8;
+  --accent: #cba6f7;
+  --accent-2: #b4befe;
+  --accent-3: #f5c2e7;
+  --ok: #a6e3a1;
+  --warn: #f9e2af;
+  --danger: #f38ba8;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="catppuccin-macchiato"] {
+  --crust: #181926;
+  --base: #24273a;
+  --mantle: #1e2030;
+  --surface-0: #363a4f;
+  --surface-1: #494d64;
+  --surface-2: #5b6078;
+  --text: #cad3f5;
+  --text-2: #a5adcb;
+  --accent: #c6a0f6;
+  --accent-2: #b7bdf8;
+  --accent-3: #f5bde6;
+  --ok: #a6da95;
+  --warn: #eed49f;
+  --danger: #ed8796;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="catppuccin-frappe"] {
+  --crust: #232634;
+  --base: #303446;
+  --mantle: #292c3c;
+  --surface-0: #414559;
+  --surface-1: #51576d;
+  --surface-2: #626880;
+  --text: #c6d0f5;
+  --text-2: #a5adce;
+  --accent: #ca9ee6;
+  --accent-2: #babbf1;
+  --accent-3: #f4b8e4;
+  --ok: #a6d189;
+  --warn: #e5c890;
+  --danger: #e78284;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="catppuccin-latte"] {
+  --crust: #dce0e8;
+  --base: #eff1f5;
+  --mantle: #e6e9ef;
+  --surface-0: #ccd0da;
+  --surface-1: #bcc0cc;
+  --surface-2: #acb0be;
+  --text: #4c4f69;
+  /* Adjusted from #6C6F85 (4.37/4.06) to #5C5F77 (Catppuccin Latte Subtext 1: 5.53 on --base, 5.14 on --mantle) for WCAG 4.5:1 */
+  --text-2: #5c5f77;
+  --accent: #8839ef;
+  --accent-2: #7287fd;
+  --accent-3: #ea76cb;
+  --ok: #40a02b;
+  --warn: #df8e1d;
+  --danger: #d20f39;
+  --tile-highlight: rgba(0, 0, 0, 0.08);
+  --knob-color: #ffffff;
+}
+
+[data-theme="gruvbox"] {
+  --crust: #1d2021;
+  --base: #282828;
+  --mantle: #232323;
+  --surface-0: #3c3836;
+  --surface-1: #504945;
+  --surface-2: #665c54;
+  --text: #ebdbb2;
+  --text-2: #a89984;
+  --accent: #fe8019;
+  --accent-2: #fabd2f;
+  --accent-3: #d79921;
+  --ok: #b8bb26;
+  --warn: #fabd2f;
+  --danger: #fb4934;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="nord"] {
+  --crust: #242933;
+  --base: #2e3440;
+  --mantle: #292e39;
+  --surface-0: #3b4252;
+  --surface-1: #434c5e;
+  --surface-2: #4c566a;
+  --text: #eceff4;
+  --text-2: #9da7b8;
+  --accent: #88c0d0;
+  --accent-2: #81a1c1;
+  --accent-3: #b48ead;
+  --ok: #a3be8c;
+  --warn: #ebcb8b;
+  --danger: #bf616a;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="everforest"] {
+  --crust: #232a2e;
+  --base: #2d353b;
+  --mantle: #272e33;
+  --surface-0: #343f44;
+  --surface-1: #3d484d;
+  --surface-2: #475258;
+  --text: #d3c6aa;
+  --text-2: #9da9a0;
+  --accent: #a7c080;
+  --accent-2: #83c092;
+  --accent-3: #dbbc7f;
+  --ok: #a7c080;
+  --warn: #dbbc7f;
+  --danger: #e67e80;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="rose-pine"] {
+  --crust: #16141f;
+  --base: #191724;
+  --mantle: #1f1d2e;
+  --surface-0: #26233a;
+  --surface-1: #403d52;
+  --surface-2: #524f67;
+  --text: #e0def4;
+  --text-2: #908caa;
+  --accent: #c4a7e7;
+  --accent-2: #9ccfd8;
+  --accent-3: #ebbcba;
+  --ok: #9ccfd8;
+  --warn: #f6c177;
+  --danger: #eb6f92;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}
+
+[data-theme="tokyo-night"] {
+  --crust: #16161e;
+  --base: #1a1b26;
+  --mantle: #1f2335;
+  --surface-0: #292e42;
+  --surface-1: #3b4261;
+  --surface-2: #545c7e;
+  --text: #c0caf5;
+  --text-2: #9aa5ce;
+  --accent: #7aa2f7;
+  --accent-2: #bb9af7;
+  --accent-3: #7dcfff;
+  --ok: #9ece6a;
+  --warn: #e0af68;
+  --danger: #f7768e;
+  --tile-highlight: rgba(255, 255, 255, 0.22);
+  --knob-color: #ffffff;
+}

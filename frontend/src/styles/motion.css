@@ -1,0 +1,100 @@
+/* Day Rune — Motion & Typography Tokens */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/InterVariable.woff2") format("woff2");
+}
+
+:root {
+  --font-family: "Inter";
+  --speed: 1;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-micro: calc(120ms / var(--speed));
+  --dur-fast: calc(200ms / var(--speed));
+  --dur-base: calc(320ms / var(--speed));
+  --dur-slow: calc(600ms / var(--speed));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--crust);
+  color: var(--text);
+  font-family: var(--font-family), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Global theme colour transition */
+body,
+body * {
+  transition:
+    background-color var(--dur-base) var(--ease-standard),
+    border-color var(--dur-base) var(--ease-standard),
+    color var(--dur-base) var(--ease-standard),
+    fill var(--dur-base) var(--ease-standard),
+    stroke var(--dur-base) var(--ease-standard);
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* View Transition circular reveal for theme switching */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Reduced motion: both OS preference and in-app toggle */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-micro: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 100ms;
+    --dur-slow: 100ms;
+  }
+}
+
+:root[data-reduced-motion="true"] {
+  --dur-micro: 0ms;
+  --dur-fast: 0ms;
+  --dur-base: 100ms;
+  --dur-slow: 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition-duration: 100ms !important;
+  }
+}
+
+:root[data-reduced-motion="true"] body,
+:root[data-reduced-motion="true"] body * {
+  transition-duration: 100ms !important;
+}
