@@ -12,7 +12,7 @@ options=('!strip')
 
 build() {
   cd "$startdir/../.."
-  export GOPATH="${srcdir}/go"
+  export GOPATH="/tmp/dayrune-gopath"
   export PATH="${GOPATH}/bin:${PATH}"
   go install github.com/wailsapp/wails/v2/cmd/wails@latest
   (cd frontend && npm ci)
