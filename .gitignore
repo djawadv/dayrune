@@ -5,6 +5,10 @@ Day Rune — Pomodoro & Tasks-project/
 build/bin/
 frontend/node_modules/
 frontend/dist/
+AppDir/
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.zst
 *.db
 *.db-wal
 *.db-shm

@@ -1,0 +1,27 @@
+# Maintainer: djawadv
+pkgname=dayrune
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Pomodoro timer and task list desktop app"
+arch=('x86_64')
+url="https://github.com/djawadv/dayrune"
+license=('MIT')
+depends=('gtk3' 'webkit2gtk-4.1' 'libnotify')
+makedepends=('go' 'nodejs' 'npm' 'git')
+options=('!strip')
+
+build() {
+  cd "$startdir/../.."
+  export GOPATH="${srcdir}/go"
+  export PATH="${GOPATH}/bin:${PATH}"
+  go install github.com/wailsapp/wails/v2/cmd/wails@latest
+  (cd frontend && npm ci)
+  wails build -tags webkit2_41
+}
+
+package() {
+  cd "$startdir/../.."
+  install -Dm755 "build/bin/dayrune" "${pkgdir}/usr/bin/dayrune"
+  install -Dm644 "packaging/linux/dayrune.desktop" "${pkgdir}/usr/share/applications/dayrune.desktop"
+  install -Dm644 "build/appicon.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/dayrune.png"
+}

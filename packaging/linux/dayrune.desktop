@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Day Rune
+Comment=Pomodoro timer and task list
+Exec=dayrune
+Icon=dayrune
+Type=Application
+Categories=Utility;Office;
+Terminal=false
+StartupWMClass=dayrune

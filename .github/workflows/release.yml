@@ -35,16 +35,58 @@ jobs:
           go test ./...
           cd frontend && npm ci && npm run check
 
-      - name: Build Linux binary
+      - name: Build Linux binary & tarball
         run: |
           export PATH="$(go env GOPATH)/bin:$PATH"
           wails build -tags webkit2_41
           cd build/bin && tar -czvf dayrune-linux-amd64.tar.gz dayrune
 
-      - name: Upload Linux release asset
+      - name: Build AppImage
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/512x512/apps
+          cp build/bin/dayrune AppDir/usr/bin/dayrune
+          cp packaging/linux/dayrune.desktop AppDir/dayrune.desktop
+          cp packaging/linux/dayrune.desktop AppDir/usr/share/applications/dayrune.desktop
+          cp build/appicon.png AppDir/dayrune.png
+          cp build/appicon.png AppDir/usr/share/icons/hicolor/512x512/apps/dayrune.png
+          cat > AppDir/AppRun << 'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/dayrune" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir build/bin/DayRune-x86_64.AppImage
+
+      - name: Upload Linux release assets
         uses: softprops/action-gh-release@v2
         with:
-          files: build/bin/dayrune-linux-amd64.tar.gz
+          files: |
+            build/bin/dayrune-linux-amd64.tar.gz
+            build/bin/DayRune-x86_64.AppImage
+
+  build-arch:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Arch build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel go nodejs npm git gtk3 webkit2gtk-4.1
+
+      - name: Build Arch package (.pkg.tar.zst)
+        run: |
+          useradd -m builder
+          chown -R builder:builder .
+          su builder -c "cd packaging/arch && makepkg -s --noconfirm"
+
+      - name: Upload Arch package
+        uses: softprops/action-gh-release@v2
+        with:
+          files: packaging/arch/*.pkg.tar.zst
 
   build-windows:
     runs-on: windows-latest
@@ -59,6 +101,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install NSIS
+        run: choco install nsis -y
+
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
 
@@ -69,12 +114,14 @@ jobs:
           npm ci
           npm run check
 
-      - name: Build Windows binary
+      - name: Build Windows installer (with WebView2 runtime check)
         run: |
-          wails build
+          wails build -nsis
           Compress-Archive -Path build/bin/dayrune.exe -DestinationPath build/bin/dayrune-windows-amd64.zip
 
-      - name: Upload Windows release asset
+      - name: Upload Windows release assets
         uses: softprops/action-gh-release@v2
         with:
-          files: build/bin/dayrune-windows-amd64.zip
+          files: |
+            build/bin/dayrune-amd64-installer.exe
+            build/bin/dayrune-windows-amd64.zip
