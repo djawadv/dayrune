@@ -253,6 +253,16 @@ func (s *Service) UpdateSettings(st db.Settings) TimerState {
 	return snap
 }
 
+func (s *Service) ResetTodayFocus() TimerState {
+	s.mu.Lock()
+	s.todayFocusSec = 0
+	snap := s.snapshotLocked()
+	s.mu.Unlock()
+
+	s.emitState(snap)
+	return snap
+}
+
 func (s *Service) advanceCycleLocked() string {
 	if s.mode == ModeFocus {
 		s.sessionIndex++

@@ -23,6 +23,7 @@
     {max}
     {value}
     class="num-input"
+    on:input={handleInput}
     on:change={handleInput}
   />
   <span class="unit">{unit}</span>

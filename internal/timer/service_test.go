@@ -70,4 +70,13 @@ func TestStoreAndTimerLifecycle(t *testing.T) {
 	if err != nil || stats.TodaySec <= 0 {
 		t.Fatalf("expected todaySec > 0, got %+v (err=%v)", stats, err)
 	}
+
+	// Reset stats wipes sessions and completed_pomos
+	if err := store.ResetStats(); err != nil {
+		t.Fatalf("reset stats: %v", err)
+	}
+	statsAfter, err := store.GetStats("week")
+	if err != nil || statsAfter.TodaySec != 0 || statsAfter.AllTimeSec != 0 {
+		t.Fatalf("expected zeroed stats after reset, got %+v (err=%v)", statsAfter, err)
+	}
 }

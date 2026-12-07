@@ -42,6 +42,10 @@ export function ReorderTasks(arg1) {
   return window['go']['main']['App']['ReorderTasks'](arg1);
 }
 
+export function ResetStats() {
+  return window['go']['main']['App']['ResetStats']();
+}
+
 export function ResetTimer() {
   return window['go']['main']['App']['ResetTimer']();
 }

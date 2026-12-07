@@ -18,6 +18,7 @@ interface WailsApp {
   GetSettings(): Promise<Settings>;
   UpdateSettings(s: Settings): Promise<Settings>;
   GetStats(rangeName: string): Promise<StatsResponse>;
+  ResetStats(): Promise<void>;
   ListSystemFonts(): Promise<string[]>;
 }
 
@@ -296,5 +297,9 @@ export const api = {
     const app = wailsApp();
     if (app) return (await app.ListSystemFonts()) ?? ["Inter"];
     return ["Inter", "OpenMono", "JetBrainsMono Nerd Font", "Noto Sans"];
+  },
+  async resetStats(): Promise<void> {
+    const app = wailsApp();
+    if (app) return app.ResetStats();
   },
 };

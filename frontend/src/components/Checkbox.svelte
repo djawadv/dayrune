@@ -41,7 +41,10 @@
 
   .ck-input {
     position: absolute;
-    inset: -8px;
+    top: -8px;
+    left: -8px;
+    width: 36px;
+    height: 36px;
     margin: 0;
     opacity: 0;
     cursor: pointer;

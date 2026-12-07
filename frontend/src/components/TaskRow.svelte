@@ -14,13 +14,15 @@
   let editTitle = task.title;
   let inputEl: HTMLInputElement;
   let toggleTimer: ReturnType<typeof setTimeout> | undefined;
+  let isToggling = false;
 
-  $: if (!toggleTimer) {
+  $: if (!isToggling) {
     visualChecked = task.done;
   }
 
   function handleCheck() {
     visualChecked = !visualChecked;
+    isToggling = true;
     const reduced =
       document.documentElement.getAttribute("data-reduced-motion") === "true" ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,6 +34,9 @@
     toggleTimer = setTimeout(() => {
       toggleTimer = undefined;
       onToggle(task.id);
+      setTimeout(() => {
+        isToggling = false;
+      }, 50);
     }, delay);
   }
 
@@ -80,8 +85,6 @@
       </span>
     </button>
   {/if}
-
-  <span class="pomos">{task.completedPomos}/{task.targetPomos}</span>
 
   <button
     type="button"

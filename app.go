@@ -147,6 +147,18 @@ func (a *App) GetStats(rangeName string) (db.StatsResponse, error) {
 	return a.store.GetStats(rangeName)
 }
 
+func (a *App) ResetStats() error {
+	if err := a.store.ResetStats(); err != nil {
+		return err
+	}
+	a.timer.ResetTodayFocus()
+	if a.ctx != nil {
+		runtime.EventsEmit(a.ctx, "stats:updated")
+		runtime.EventsEmit(a.ctx, "tasks:updated")
+	}
+	return nil
+}
+
 // Fonts
 
 func (a *App) ListSystemFonts() []string {

@@ -23,6 +23,8 @@ export function RenameTask(arg1:number,arg2:string):Promise<void>;
 
 export function ReorderTasks(arg1:Array<number>):Promise<void>;
 
+export function ResetStats():Promise<void>;
+
 export function ResetTimer():Promise<timer.TimerState>;
 
 export function ResumeTimer():Promise<timer.TimerState>;

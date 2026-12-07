@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FontSelect from "../components/FontSelect.svelte";
   import NumberField from "../components/NumberField.svelte";
   import Slider from "../components/Slider.svelte";
   import Toggle from "../components/Toggle.svelte";
@@ -104,16 +105,12 @@
     </div>
     <div class="row border-top">
       <label for="gFont">Font</label>
-      <select
+      <FontSelect
         id="gFont"
-        class="font-select"
+        options={$systemFonts}
         value={$settings.fontFamily}
-        on:change={(e) => patch("fontFamily", e.currentTarget.value)}
-      >
-        {#each $systemFonts as font (font)}
-          <option value={font}>{font === "Inter" ? "Inter (Default)" : font}</option>
-        {/each}
-      </select>
+        onChange={(v) => patch("fontFamily", v)}
+      />
     </div>
   </div>
 
@@ -191,24 +188,5 @@
   .row label {
     font-size: 14px;
     cursor: pointer;
-  }
-
-  .font-select {
-    min-height: 34px;
-    max-width: 220px;
-    padding: 0 10px;
-    border-radius: 8px;
-    border: 1px solid var(--surface-0);
-    background: var(--base);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 14px;
-    outline: none;
-    cursor: pointer;
-    transition: border-color var(--dur-micro) var(--ease-standard);
-  }
-
-  .font-select:focus {
-    border-color: var(--accent);
   }
 </style>
