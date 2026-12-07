@@ -67,14 +67,30 @@
     }
   }
 
+  function handleScrollOrResize() {
+    if (!open) return;
+    if (!triggerEl) return;
+    const rect = triggerEl.getBoundingClientRect();
+    // Close if trigger scrolled completely out of the visible viewport
+    if (rect.bottom < 0 || rect.top > window.innerHeight) {
+      open = false;
+      return;
+    }
+    positionMenu();
+  }
+
   onMount(() => {
     window.addEventListener("mousedown", handleWindowClick);
     window.addEventListener("keydown", handleWindowKeydown);
+    window.addEventListener("scroll", handleScrollOrResize, true);
+    window.addEventListener("resize", handleScrollOrResize);
   });
 
   onDestroy(() => {
     window.removeEventListener("mousedown", handleWindowClick);
     window.removeEventListener("keydown", handleWindowKeydown);
+    window.removeEventListener("scroll", handleScrollOrResize, true);
+    window.removeEventListener("resize", handleScrollOrResize);
   });
 </script>
 

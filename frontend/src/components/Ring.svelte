@@ -32,17 +32,9 @@
     }
   }
 
-  $: clampedProgress = Math.min(1, Math.max(0, progress));
-  $: dashOffset = C * (1 - clampedProgress);
+  $: dashOffset = C * (1 - Math.min(1, Math.max(0, progress)));
   $: isBreak = mode !== "focus";
   $: isPaused = runState === "paused";
-  $: isRunning = runState === "running";
-
-  // Leading-edge tip position (starts at 12 o'clock, runs clockwise)
-  $: tipAngle = -Math.PI / 2 + clampedProgress * 2 * Math.PI;
-  $: tipX = 150 + R * Math.cos(tipAngle);
-  $: tipY = 150 + R * Math.sin(tipAngle);
-  $: showEmber = isRunning && clampedProgress > 0.002 && clampedProgress < 0.998;
 </script>
 
 <div class="ring-wrap" class:paused={isPaused} bind:this={ringEl}>
@@ -91,26 +83,6 @@
       stroke-dashoffset={dashOffset}
       transform="rotate(-90 150 150)"
     />
-
-    <!-- Burning ember & sparks at leading edge while running -->
-    {#if showEmber}
-      <g transform="translate({tipX} {tipY})">
-        <circle
-          class="ember-halo"
-          r="10"
-          fill={isBreak ? "var(--ok)" : "var(--warn)"}
-        />
-        <circle
-          class="ember-core"
-          r="4.5"
-          fill="var(--text)"
-        />
-        <circle class="spark s1" r="2" fill={isBreak ? "var(--ok)" : "var(--warn)"} />
-        <circle class="spark s2" r="1.6" fill={isBreak ? "var(--ok)" : "var(--accent-3)"} />
-        <circle class="spark s3" r="1.8" fill={isBreak ? "var(--ok)" : "var(--accent)"} />
-        <circle class="spark s4" r="1.4" fill="var(--text)" />
-      </g>
-    {/if}
   </svg>
 
   <div class="center">
@@ -139,121 +111,6 @@
 
   .arc.hidden {
     opacity: 0;
-  }
-
-  .ember-halo {
-    opacity: 0.45;
-    transform-origin: center;
-    animation: ember-pulse calc(900ms / var(--speed)) ease-in-out infinite alternate;
-  }
-
-  .ember-core {
-    opacity: 0.95;
-    transform-origin: center;
-    animation: core-flicker calc(450ms / var(--speed)) ease-in-out infinite alternate;
-  }
-
-  .spark {
-    opacity: 0;
-  }
-
-  .s1 {
-    animation: spark-fly-1 calc(750ms / var(--speed)) var(--ease-out) infinite;
-  }
-
-  .s2 {
-    animation: spark-fly-2 calc(900ms / var(--speed)) var(--ease-out) infinite;
-    animation-delay: calc(180ms / var(--speed));
-  }
-
-  .s3 {
-    animation: spark-fly-3 calc(820ms / var(--speed)) var(--ease-out) infinite;
-    animation-delay: calc(360ms / var(--speed));
-  }
-
-  .s4 {
-    animation: spark-fly-4 calc(680ms / var(--speed)) var(--ease-out) infinite;
-    animation-delay: calc(520ms / var(--speed));
-  }
-
-  @keyframes ember-pulse {
-    from {
-      transform: scale(0.85);
-      opacity: 0.3;
-    }
-    to {
-      transform: scale(1.25);
-      opacity: 0.55;
-    }
-  }
-
-  @keyframes core-flicker {
-    from {
-      transform: scale(0.9);
-      opacity: 0.85;
-    }
-    to {
-      transform: scale(1.12);
-      opacity: 1;
-    }
-  }
-
-  @keyframes spark-fly-1 {
-    0% {
-      transform: translate(0, 0) scale(1);
-      opacity: 0.95;
-    }
-    100% {
-      transform: translate(-10px, -16px) scale(0.2);
-      opacity: 0;
-    }
-  }
-
-  @keyframes spark-fly-2 {
-    0% {
-      transform: translate(0, 0) scale(1);
-      opacity: 0.9;
-    }
-    100% {
-      transform: translate(11px, -14px) scale(0.2);
-      opacity: 0;
-    }
-  }
-
-  @keyframes spark-fly-3 {
-    0% {
-      transform: translate(0, 0) scale(1);
-      opacity: 0.85;
-    }
-    100% {
-      transform: translate(6px, -20px) scale(0.15);
-      opacity: 0;
-    }
-  }
-
-  @keyframes spark-fly-4 {
-    0% {
-      transform: translate(0, 0) scale(1);
-      opacity: 0.9;
-    }
-    100% {
-      transform: translate(-6px, -12px) scale(0.2);
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ember-halo,
-    .ember-core,
-    .spark {
-      display: none;
-    }
-  }
-
-  :global(:root[data-reduced-motion="true"]) .ember-halo,
-  :global(:root[data-reduced-motion="true"]) .ember-core,
-  :global(:root[data-reduced-motion="true"]) .spark {
-    display: none;
   }
 
   .center {

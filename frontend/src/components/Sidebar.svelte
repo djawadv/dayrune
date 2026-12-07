@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { formatDurationCompact } from "../lib/stores";
+  import { formatDurationCompact, formatTimerMMSS, remainingMs, timerState } from "../lib/stores";
   import type { ScreenId } from "../lib/types";
 
   export let activeScreen: ScreenId;
@@ -29,6 +29,14 @@
       ready = true;
     }
   }
+
+  $: showMiniTimer = activeScreen !== "focus" && $timerState.state !== "idle";
+  $: miniModeLabel =
+    $timerState.mode === "short_break"
+      ? "Short break"
+      : $timerState.mode === "long_break"
+        ? "Long break"
+        : "Focus";
 
   $: activeScreen, updatePill();
 
@@ -87,8 +95,25 @@
     {/each}
   </div>
 
-  <div class="footer">
-    {formatDurationCompact(todayFocusSec)} focused today
+  <div class="sidebar-bottom">
+    {#if showMiniTimer}
+      <button
+        type="button"
+        class="mini-timer"
+        class:paused={$timerState.state === "paused"}
+        class:is-break={$timerState.mode !== "focus"}
+        on:click={() => onSelect("focus")}
+        title="Return to Focus timer"
+      >
+        <span class="mini-dot" aria-hidden="true"></span>
+        <span class="mini-mode">{miniModeLabel}</span>
+        <span class="mini-time">{formatTimerMMSS($remainingMs)}</span>
+      </button>
+    {/if}
+
+    <div class="footer">
+      {formatDurationCompact(todayFocusSec)} focused today
+    </div>
   </div>
 </nav>
 
@@ -163,8 +188,69 @@
     outline-offset: 2px;
   }
 
-  .footer {
+  .sidebar-bottom {
     margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mini-timer {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--mantle);
+    border: 1px solid var(--surface-0);
+    font-size: 13px;
+    color: var(--text);
+    transition: border-color var(--dur-micro) var(--ease-standard);
+  }
+
+  .mini-timer:hover {
+    border-color: var(--surface-1);
+  }
+
+  .mini-timer:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .mini-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .mini-timer.is-break .mini-dot {
+    background: var(--ok);
+  }
+
+  .mini-timer.paused .mini-dot {
+    opacity: 0.5;
+  }
+
+  .mini-mode {
+    color: var(--text-2);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mini-time {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .footer {
     padding: 0 12px;
     font-size: 13px;
     color: var(--text-2);
@@ -203,7 +289,7 @@
       background: var(--surface-0);
     }
 
-    .footer {
+    .sidebar-bottom {
       display: none;
     }
   }

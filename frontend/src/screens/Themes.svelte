@@ -1,11 +1,9 @@
 <script lang="ts">
-  import SegmentedControl from "../components/SegmentedControl.svelte";
   import ThemeCard from "../components/ThemeCard.svelte";
   import { api } from "../lib/api";
   import { settings } from "../lib/stores";
   import {
     CATPPUCCIN_ACCENTS,
-    CATPPUCCIN_FLAVOURS,
     THEME_CARDS,
     applyThemeToDocument,
   } from "../lib/themes";
@@ -23,17 +21,6 @@
       origin,
       next.reduceMotion
     );
-    await api.updateSettings(next);
-  }
-
-  async function selectFlavour(flavour: string) {
-    const next = {
-      ...$settings,
-      theme: `catppuccin-${flavour}`,
-      catppuccinFlavour: flavour,
-    };
-    settings.set(next);
-    applyThemeToDocument(next.theme, next.catppuccinFlavour, next.catppuccinAccent);
     await api.updateSettings(next);
   }
 
@@ -68,15 +55,6 @@
   <h2 class="group-label">Catppuccin</h2>
   <div class="group-card">
     <div class="row">
-      <span class="row-label">Flavor</span>
-      <SegmentedControl
-        ariaLabel="Catppuccin flavor"
-        options={CATPPUCCIN_FLAVOURS}
-        value={$settings.catppuccinFlavour}
-        onChange={selectFlavour}
-      />
-    </div>
-    <div class="row border-top">
       <span class="row-label">Accent colour</span>
       <span class="accent-dots">
         {#each CATPPUCCIN_ACCENTS as acc (acc.hex)}
