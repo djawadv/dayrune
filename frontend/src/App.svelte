@@ -130,16 +130,28 @@
     background: var(--base);
     border: 1px solid var(--surface-0);
     border-radius: 16px;
-    padding: 28px 32px;
-    overflow: hidden;
+    padding: clamp(20px, 2.8vw, 28px) clamp(20px, 3.2vw, 32px);
+    overflow-y: auto;
+    overflow-x: hidden;
     min-width: 0;
     display: flex;
     flex-direction: column;
   }
 
   .screen-wrap {
-    height: 100%;
+    flex: 1;
+    min-height: 100%;
     animation: screen-in var(--dur-base) var(--ease-out) both;
+  }
+
+  @media (max-width: 760px) {
+    .shell {
+      flex-direction: column;
+    }
+
+    .panel {
+      margin: 0 12px 12px 12px;
+    }
   }
 
   .screen-wrap > :global(*) > :global(*) {

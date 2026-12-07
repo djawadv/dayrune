@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"dayrune/internal/db"
+	"dayrune/internal/fonts"
 )
 
 func TestStoreAndTimerLifecycle(t *testing.T) {
@@ -78,5 +79,42 @@ func TestStoreAndTimerLifecycle(t *testing.T) {
 	statsAfter, err := store.GetStats("week")
 	if err != nil || statsAfter.TodaySec != 0 || statsAfter.AllTimeSec != 0 {
 		t.Fatalf("expected zeroed stats after reset, got %+v (err=%v)", statsAfter, err)
+	}
+
+	// 2-minute pomodoro settings + completion -> stats
+	settings.FocusMinutes = 2
+	saved, err := store.SaveSettings(settings)
+	if err != nil || saved.FocusMinutes != 2 {
+		t.Fatalf("save 2m focus settings: %+v (err=%v)", saved, err)
+	}
+	svc.UpdateSettings(saved)
+	svc.SetMode(ModeFocus)
+	svc.Start()
+	svc.mu.Lock()
+	svc.endsAt = time.Now().UnixMilli() - 500
+	svc.mu.Unlock()
+	svc.checkCompletion()
+
+	stats2m, err := store.GetStats("week")
+	if err != nil || stats2m.TodaySec != 120 {
+		t.Fatalf("expected 120s for 2m pomodoro, got %+v (err=%v)", stats2m, err)
+	}
+
+	// Task toggle, rename, delete
+	toggled, err := store.ToggleTask(task.ID)
+	if err != nil || !toggled.Done {
+		t.Fatalf("expected task toggled done, got %+v (err=%v)", toggled, err)
+	}
+	if err := store.RenameTask(task.ID, "Renamed task"); err != nil {
+		t.Fatalf("rename task: %v", err)
+	}
+	if err := store.DeleteTask(task.ID); err != nil {
+		t.Fatalf("delete task: %v", err)
+	}
+
+	// System fonts include Inter first
+	sysFonts := fonts.ListSystemFonts()
+	if len(sysFonts) == 0 || sysFonts[0] != "Inter" {
+		t.Fatalf("expected Inter as first font, got %v", sysFonts)
 	}
 }

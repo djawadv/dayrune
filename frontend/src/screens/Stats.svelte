@@ -136,5 +136,13 @@
   .charts-row {
     display: flex;
     gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .page-head {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
   }
 </style>

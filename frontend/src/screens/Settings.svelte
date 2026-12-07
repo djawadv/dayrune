@@ -140,9 +140,7 @@
 
 <style>
   .settings-page {
-    height: 100%;
-    overflow-y: auto;
-    padding-right: 4px;
+    width: 100%;
   }
 
   .page-head {

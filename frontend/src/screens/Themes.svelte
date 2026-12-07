@@ -119,9 +119,21 @@
 
   .theme-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 22px;
+  }
+
+  @media (max-width: 820px) {
+    .theme-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .theme-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .group-card {
@@ -135,8 +147,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
     min-height: 48px;
-    padding: 0 16px;
+    padding: 6px 16px;
   }
 
   .row.border-top {

@@ -177,13 +177,6 @@
     outline: none;
   }
 
-  .pomos {
-    font-size: 13px;
-    color: var(--text-2);
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-
   .delete-btn {
     all: unset;
     cursor: pointer;

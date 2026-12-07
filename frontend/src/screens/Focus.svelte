@@ -173,17 +173,19 @@
 <style>
   .focus-layout {
     display: flex;
-    gap: 32px;
+    gap: clamp(20px, 3vw, 32px);
     height: 100%;
+    min-height: 0;
   }
 
   .timer-col {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 24px;
+    gap: clamp(16px, 2.8vh, 24px);
   }
 
   .transport {
@@ -229,7 +231,7 @@
   }
 
   .tasks-col {
-    width: 300px;
+    width: clamp(240px, 30vw, 300px);
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -267,5 +269,17 @@
     overflow-y: auto;
     flex: 1;
     min-height: 0;
+  }
+
+  @media (max-width: 760px) {
+    .focus-layout {
+      flex-direction: column;
+      height: auto;
+    }
+
+    .tasks-col {
+      width: 100%;
+      min-height: 220px;
+    }
   }
 </style>

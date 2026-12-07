@@ -169,4 +169,42 @@
     font-size: 13px;
     color: var(--text-2);
   }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      width: 176px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .sidebar {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      gap: 12px;
+    }
+
+    .brand {
+      padding: 0;
+    }
+
+    .nav-list {
+      flex-direction: row;
+      gap: 4px;
+    }
+
+    .nav-pill {
+      display: none;
+    }
+
+    .nav-item.active {
+      background: var(--surface-0);
+    }
+
+    .footer {
+      display: none;
+    }
+  }
 </style>

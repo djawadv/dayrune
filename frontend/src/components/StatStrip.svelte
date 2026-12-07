@@ -79,6 +79,7 @@
 <style>
   .strip {
     display: flex;
+    flex-wrap: wrap;
     background: var(--mantle);
     border: 1px solid var(--surface-0);
     border-radius: 14px;
@@ -86,7 +87,7 @@
   }
 
   .col {
-    flex: 1;
+    flex: 1 1 140px;
     padding: 18px 20px;
   }
 

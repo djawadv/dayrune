@@ -59,6 +59,30 @@ body * {
   outline-offset: 2px;
 }
 
+/* Subtle themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-1) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--surface-1);
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--surface-2);
+}
+
 /* View Transition circular reveal for theme switching */
 ::view-transition-old(root),
 ::view-transition-new(root) {
