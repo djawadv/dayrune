@@ -20,6 +20,7 @@ interface WailsApp {
   GetStats(rangeName: string): Promise<StatsResponse>;
   ResetStats(): Promise<void>;
   ListSystemFonts(): Promise<string[]>;
+  StopSound(): Promise<void>;
 }
 
 declare global {
@@ -301,5 +302,9 @@ export const api = {
   async resetStats(): Promise<void> {
     const app = wailsApp();
     if (app) return app.ResetStats();
+  },
+  async stopSound(): Promise<void> {
+    const app = wailsApp();
+    if (app) return app.StopSound();
   },
 };

@@ -133,6 +133,7 @@ func (s *Service) GetState() TimerState {
 }
 
 func (s *Service) Start() TimerState {
+	notify.StopChimeLoop()
 	s.mu.Lock()
 	if s.state == StateRunning {
 		snap := s.snapshotLocked()
@@ -156,6 +157,7 @@ func (s *Service) Start() TimerState {
 }
 
 func (s *Service) Pause() TimerState {
+	notify.StopChimeLoop()
 	s.mu.Lock()
 	if s.state != StateRunning {
 		snap := s.snapshotLocked()
@@ -181,6 +183,7 @@ func (s *Service) Resume() TimerState {
 }
 
 func (s *Service) Reset() TimerState {
+	notify.StopChimeLoop()
 	s.mu.Lock()
 	dur := s.modeDurationMs(s.mode)
 	s.state = StateIdle
@@ -195,6 +198,7 @@ func (s *Service) Reset() TimerState {
 }
 
 func (s *Service) SetMode(mode string) TimerState {
+	notify.StopChimeLoop()
 	s.mu.Lock()
 	if mode != ModeFocus && mode != ModeShortBreak && mode != ModeLongBreak {
 		mode = ModeFocus
@@ -213,6 +217,7 @@ func (s *Service) SetMode(mode string) TimerState {
 }
 
 func (s *Service) Skip() TimerState {
+	notify.StopChimeLoop()
 	s.mu.Lock()
 	nextMode := s.advanceCycleLocked()
 	dur := s.modeDurationMs(nextMode)
@@ -334,7 +339,7 @@ func (s *Service) checkCompletion() {
 	s.mu.Unlock()
 
 	if playSound {
-		notify.PlayChime()
+		notify.StartChimeLoop()
 	}
 	if sendNotif {
 		title := "Focus session complete"

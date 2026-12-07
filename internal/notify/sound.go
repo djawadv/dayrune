@@ -9,36 +9,106 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+	"time"
 )
 
 var (
 	chimeOnce sync.Once
 	chimePath string
+
+	loopMu     sync.Mutex
+	loopStopCh chan struct{}
+	activeCmd  *exec.Cmd
 )
 
-// PlayChime plays a gentle 3-note completion chime using the OS audio player.
-func PlayChime() {
+// StartChimeLoop plays the completion chime repeatedly until StopChimeLoop is called.
+func StartChimeLoop() {
+	StopChimeLoop()
+
+	path := ensureChimeWAV()
+	if path == "" {
+		return
+	}
+
+	loopMu.Lock()
+	stopCh := make(chan struct{})
+	loopStopCh = stopCh
+	loopMu.Unlock()
+
 	go func() {
-		path := ensureChimeWAV()
-		if path == "" {
-			return
-		}
-		switch runtime.GOOS {
-		case "linux":
-			for _, bin := range []string{"pw-play", "paplay", "aplay"} {
-				if p, err := exec.LookPath(bin); err == nil {
-					if exec.Command(p, path).Run() == nil {
-						return
-					}
-				}
+		for i := 0; i < 60; i++ {
+			select {
+			case <-stopCh:
+				return
+			default:
 			}
-		case "darwin":
-			_ = exec.Command("afplay", path).Run()
-		case "windows":
-			ps := `(New-Object Media.SoundPlayer "` + path + `").PlaySync()`
-			_ = exec.Command("powershell", "-NoProfile", "-Command", ps).Run()
+
+			playOnce(path, stopCh)
+
+			select {
+			case <-stopCh:
+				return
+			case <-time.After(450 * time.Millisecond):
+			}
 		}
 	}()
+}
+
+// StopChimeLoop stops any currently looping completion chime immediately.
+func StopChimeLoop() {
+	loopMu.Lock()
+	if loopStopCh != nil {
+		close(loopStopCh)
+		loopStopCh = nil
+	}
+	if activeCmd != nil && activeCmd.Process != nil {
+		_ = activeCmd.Process.Kill()
+		activeCmd = nil
+	}
+	loopMu.Unlock()
+}
+
+func playOnce(path string, stopCh <-chan struct{}) {
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "linux":
+		for _, bin := range []string{"pw-play", "paplay", "aplay"} {
+			if p, err := exec.LookPath(bin); err == nil {
+				cmd = exec.Command(p, path)
+				break
+			}
+		}
+	case "darwin":
+		cmd = exec.Command("afplay", path)
+	case "windows":
+		ps := `(New-Object Media.SoundPlayer "` + path + `").PlaySync()`
+		cmd = exec.Command("powershell", "-NoProfile", "-Command", ps)
+	}
+	if cmd == nil {
+		return
+	}
+
+	loopMu.Lock()
+	select {
+	case <-stopCh:
+		loopMu.Unlock()
+		return
+	default:
+	}
+	if err := cmd.Start(); err != nil {
+		loopMu.Unlock()
+		return
+	}
+	activeCmd = cmd
+	loopMu.Unlock()
+
+	_ = cmd.Wait()
+
+	loopMu.Lock()
+	if activeCmd == cmd {
+		activeCmd = nil
+	}
+	loopMu.Unlock()
 }
 
 func ensureChimeWAV() string {
@@ -74,7 +144,6 @@ func generateChimeWAV() []byte {
 			if dt < 0 {
 				continue
 			}
-			// 15ms attack, exponential decay
 			env := math.Exp(-dt * 4.5)
 			if dt < 0.015 {
 				env *= dt / 0.015

@@ -2,11 +2,7 @@
   import ThemeCard from "../components/ThemeCard.svelte";
   import { api } from "../lib/api";
   import { settings } from "../lib/stores";
-  import {
-    CATPPUCCIN_ACCENTS,
-    THEME_CARDS,
-    applyThemeToDocument,
-  } from "../lib/themes";
+  import { THEME_CARDS, applyThemeToDocument } from "../lib/themes";
 
   $: isCatppuccin = $settings.theme.startsWith("catppuccin");
 
@@ -21,17 +17,6 @@
       origin,
       next.reduceMotion
     );
-    await api.updateSettings(next);
-  }
-
-  async function selectAccent(hex: string) {
-    const next = {
-      ...$settings,
-      theme: `catppuccin-${$settings.catppuccinFlavour}`,
-      catppuccinAccent: hex,
-    };
-    settings.set(next);
-    applyThemeToDocument(next.theme, next.catppuccinFlavour, next.catppuccinAccent);
     await api.updateSettings(next);
   }
 </script>
@@ -50,26 +35,6 @@
         onSelect={selectTheme}
       />
     {/each}
-  </div>
-
-  <h2 class="group-label">Catppuccin</h2>
-  <div class="group-card">
-    <div class="row">
-      <span class="row-label">Accent colour</span>
-      <span class="accent-dots">
-        {#each CATPPUCCIN_ACCENTS as acc (acc.hex)}
-          <button
-            type="button"
-            class="accent-dot"
-            class:selected={$settings.catppuccinAccent.toUpperCase() === acc.hex.toUpperCase() && isCatppuccin}
-            style="background: {acc.hex}; --dot-color: {acc.hex};"
-            aria-label="Accent {acc.name}"
-            aria-pressed={$settings.catppuccinAccent.toUpperCase() === acc.hex.toUpperCase() && isCatppuccin}
-            on:click={() => selectAccent(acc.hex)}
-          ></button>
-        {/each}
-      </span>
-    </div>
   </div>
 </div>
 
@@ -112,58 +77,5 @@
     .theme-grid {
       grid-template-columns: 1fr;
     }
-  }
-
-  .group-card {
-    background: var(--mantle);
-    border: 1px solid var(--surface-0);
-    border-radius: 14px;
-    margin-bottom: 22px;
-  }
-
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    min-height: 48px;
-    padding: 6px 16px;
-  }
-
-  .row.border-top {
-    border-top: 1px solid var(--surface-0);
-  }
-
-  .row-label {
-    font-size: 14px;
-  }
-
-  .accent-dots {
-    display: flex;
-    gap: 14px;
-  }
-
-  .accent-dot {
-    all: unset;
-    cursor: pointer;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    transition: transform var(--dur-micro) var(--ease-out);
-  }
-
-  .accent-dot.selected {
-    outline: 2px solid var(--dot-color);
-    outline-offset: 3px;
-  }
-
-  .accent-dot:active {
-    transform: scale(0.92);
-  }
-
-  .accent-dot:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
   }
 </style>

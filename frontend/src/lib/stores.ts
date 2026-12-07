@@ -53,7 +53,12 @@ export const stats = writable<StatsResponse>({
 export const completionPulseToken = writable<number>(0);
 export const timerAnnouncement = writable<string>("");
 export const toastMessage = writable<{ title: string; body: string } | null>(null);
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+export async function acknowledgeNotification(): Promise<void> {
+  toastMessage.set(null);
+  await api.stopSound();
+  screen.set("focus");
+}
 
 // Derived live remaining time in ms, updated per animation frame when running
 export const remainingMs = writable<number>(25 * 60 * 1000);
@@ -179,8 +184,6 @@ export async function initApp(): Promise<() => void> {
           : "Ready to focus?";
         timerAnnouncement.set(`${title}. ${body}`);
         toastMessage.set({ title, body });
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastMessage.set(null), 4500);
       }
     ),
     onWailsEvent("tasks:updated", async () => {

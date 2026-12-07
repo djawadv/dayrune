@@ -6,6 +6,7 @@ import (
 
 	"dayrune/internal/db"
 	"dayrune/internal/fonts"
+	"dayrune/internal/notify"
 	"dayrune/internal/timer"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -159,8 +160,12 @@ func (a *App) ResetStats() error {
 	return nil
 }
 
-// Fonts
+// Fonts & Sound
 
 func (a *App) ListSystemFonts() []string {
 	return fonts.ListSystemFonts()
+}
+
+func (a *App) StopSound() {
+	notify.StopChimeLoop()
 }

@@ -1,6 +1,26 @@
 # Day Rune
 
-A desktop Pomodoro timer with a task list, stats, and themes, built with Wails v2 (Go + Svelte/TypeScript).
+A calm, responsive desktop Pomodoro timer with a task list, focus statistics, and curated themes — built with **Wails v2** (Go + Svelte/TypeScript) and local SQLite persistence.
+
+## Features
+
+- **Authoritative Go Timer:** Derives remaining time and ring progress from an absolute end timestamp (`endsAt`), staying accurate across window reloads and system sleep.
+- **Task List:** Add, select, rename (double-click), check off (with spring + strikethrough + FLIP reordering), and delete tasks.
+- **Statistics:** Today / This week / This month / All time focus totals, proportional bar chart (`Week` / `Month` / `All time`), 12-week activity heatmap, and two-click **Reset data**.
+- **Themes & Typography:** 6 built-in themes (Catppuccin Mocha, Gruvbox, Nord, Everforest, Rosé Pine, Tokyo Night), bundled **Inter** font (offline, zero network requests), plus a themed system-font selector.
+- **Motion & Accessibility:** `--speed`-scaled animations, `prefers-reduced-motion` and in-app **Reduce motion** support, and full keyboard navigation.
+- **Notifications & Sound:** Native desktop notifications, looping completion chime (stops when you click the notification toast or interact with the timer), and a live sidebar timer indicator when browsing other tabs.
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|---|---|
+| `Space` | Start / Pause timer |
+| `R` | Reset timer |
+| `N` | Focus the new task input |
+| `1` – `4` | Switch screens (Focus, Stats, Themes, Settings) |
+
+---
 
 ## Download & Install
 
@@ -30,31 +50,46 @@ cd packaging/arch && makepkg -si
 
 ---
 
-## Development
+## Project Structure
 
-```bash
-# Linux (webkit2gtk-4.1)
-wails dev -tags webkit2_41
-
-# macOS / Windows
-wails dev
+```text
+.
+├── main.go                     # Wails app entry & window options
+├── app.go                      # Go methods bound to the frontend
+├── internal/
+│   ├── db/                     # SQLite schema, tasks, settings & stats queries
+│   ├── fonts/                  # Cross-platform system font discovery
+│   ├── notify/                 # Desktop notifications & looping WAV chime
+│   └── timer/                  # Authoritative timer service & unit tests
+├── frontend/src/
+│   ├── styles/                 # Design tokens (tokens.css) & motion spec (motion.css)
+│   ├── lib/                    # Stores, Wails API wrappers, themes & sound
+│   ├── components/             # Ring, Digits, Sidebar, TaskRow, BarChart, Heatmap, etc.
+│   └── screens/                # Focus, Stats, Themes, Settings
+└── packaging/
+    ├── arch/PKGBUILD           # Arch Linux package definition
+    └── linux/dayrune.desktop   # Desktop entry for Linux launchers
 ```
 
-## Build from Source
+---
+
+## Development & Building from Source
 
 ```bash
-# Linux (webkit2gtk-4.1)
+# Run in dev mode (Linux)
+wails dev -tags webkit2_41
+
+# Build production binary (Linux)
 wails build -tags webkit2_41
 
-# macOS / Windows
+# Run in dev mode / build (macOS & Windows)
+wails dev
 wails build
 ```
 
-The compiled binary is written to `build/bin/dayrune`.
-
-## Tests
+### Tests & Type Check
 
 ```bash
-go test ./...
+go test -v ./internal/...
 cd frontend && npm run check
 ```

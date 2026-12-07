@@ -1,12 +1,15 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
+  import { fade } from "svelte/transition";
   import Sidebar from "./components/Sidebar.svelte";
   import {
+    acknowledgeNotification,
     initApp,
+    refreshStats,
     resetTimer,
     screen,
+    settings,
     statsRange,
-    refreshStats,
     timerAnnouncement,
     timerState,
     toastMessage,
@@ -20,6 +23,7 @@
 
   let focusScreenRef: Focus | undefined;
   let cleanup: (() => void) | undefined;
+  let booting = true;
 
   function switchScreen(next: ScreenId) {
     if (next === $screen) return;
@@ -77,7 +81,16 @@
   }
 
   onMount(async () => {
+    const started = performance.now();
     cleanup = await initApp();
+    const reduced =
+      $settings.reduceMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const minSplash = reduced ? 0 : 520;
+    const wait = Math.max(0, minSplash - (performance.now() - started));
+    setTimeout(() => {
+      booting = false;
+    }, wait);
   });
 
   onDestroy(() => {
@@ -115,9 +128,42 @@
   </div>
 
   {#if $toastMessage}
-    <div class="toast" role="status">
+    <button
+      type="button"
+      class="toast"
+      on:click={acknowledgeNotification}
+      aria-label="{$toastMessage.title}. Click to stop sound and open Timer"
+    >
       <div class="toast-title">{$toastMessage.title}</div>
-      <div class="toast-body">{$toastMessage.body}</div>
+      <div class="toast-body">{$toastMessage.body} · Click to open timer</div>
+    </button>
+  {/if}
+
+  {#if booting}
+    <div class="launch-splash" out:fade={{ duration: 220 }} aria-hidden="true">
+      <div class="splash-inner">
+        <svg
+          class="splash-rune"
+          width="44"
+          height="56"
+          viewBox="0 0 22 28"
+          fill="none"
+          stroke="url(#splash-lg)"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <linearGradient id="splash-lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0.00" stop-color="var(--accent-2)" />
+              <stop offset="0.50" stop-color="var(--accent)" />
+              <stop offset="1.00" stop-color="var(--accent-3)" />
+            </linearGradient>
+          </defs>
+          <path class="rune-path" d="M5 2v24M5 5h8l6 6-6 6H5" />
+        </svg>
+        <span class="splash-name">Day Rune</span>
+      </div>
     </div>
   {/if}
 </div>
@@ -199,13 +245,21 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .screen-wrap > :global(*) > :global(*) {
-      animation: none;
+    .screen-wrap > :global(*) > :global(*),
+    .rune-path,
+    .splash-name {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+      opacity: 1 !important;
     }
   }
 
-  :global(:root[data-reduced-motion="true"]) .screen-wrap > :global(*) > :global(*) {
-    animation: none;
+  :global(:root[data-reduced-motion="true"]) .screen-wrap > :global(*) > :global(*),
+  :global(:root[data-reduced-motion="true"]) .rune-path,
+  :global(:root[data-reduced-motion="true"]) .splash-name {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
   }
 
   .sr-only {
@@ -217,6 +271,9 @@
   }
 
   .toast {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
     position: fixed;
     top: 24px;
     right: 24px;
@@ -225,7 +282,18 @@
     border: 1px solid var(--accent);
     border-radius: 12px;
     padding: 12px 16px;
+    text-align: left;
     animation: child-stagger var(--dur-fast) var(--ease-out) both;
+    transition: border-color var(--dur-micro) var(--ease-standard);
+  }
+
+  .toast:hover {
+    border-color: var(--accent-3);
+  }
+
+  .toast:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .toast-title {
@@ -238,5 +306,43 @@
     font-size: 13px;
     color: var(--text-2);
     margin-top: 2px;
+  }
+
+  .launch-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: var(--crust);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .rune-path {
+    stroke-dasharray: 64;
+    stroke-dashoffset: 64;
+    animation: rune-draw 420ms var(--ease-out) forwards;
+  }
+
+  .splash-name {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    opacity: 0;
+    animation: child-stagger 320ms var(--ease-out) 160ms forwards;
+  }
+
+  @keyframes rune-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
   }
 </style>

@@ -37,6 +37,8 @@ export function SkipTimer():Promise<timer.TimerState>;
 
 export function StartTimer():Promise<timer.TimerState>;
 
+export function StopSound():Promise<void>;
+
 export function ToggleTask(arg1:number):Promise<db.Task>;
 
 export function UpdateSettings(arg1:db.Settings):Promise<db.Settings>;

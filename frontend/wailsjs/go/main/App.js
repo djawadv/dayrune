@@ -70,6 +70,10 @@ export function StartTimer() {
   return window['go']['main']['App']['StartTimer']();
 }
 
+export function StopSound() {
+  return window['go']['main']['App']['StopSound']();
+}
+
 export function ToggleTask(arg1) {
   return window['go']['main']['App']['ToggleTask'](arg1);
 }
